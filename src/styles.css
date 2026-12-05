@@ -300,34 +300,18 @@ h1 {
   text-transform: uppercase;
 }
 
-.panel-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.panel-rate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0 20px 18px;
+  padding: 9px 0 10px;
   border-top: 1px solid #d7d0c1;
   border-bottom: 1px solid #d7d0c1;
 }
 
-.panel-metrics div {
-  padding: 9px 8px 10px 0;
-  border-right: 1px solid #d7d0c1;
-}
-
-.panel-metrics div + div {
-  padding-left: 10px;
-}
-
-.panel-metrics div:last-child {
-  border-right: 0;
-}
-
-.panel-metrics span,
-.panel-metrics strong {
-  display: block;
-}
-
-.panel-metrics span {
-  min-height: 27px;
+.panel-rate span {
   color: #667274;
   font-size: 0.66rem;
   font-weight: 700;
@@ -336,8 +320,7 @@ h1 {
   text-transform: uppercase;
 }
 
-.panel-metrics strong {
-  margin-top: 5px;
+.panel-rate strong {
   font-size: 1.2rem;
 }
 
@@ -386,7 +369,8 @@ h1 {
   right: 11px;
   bottom: 11px;
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 5px;
   padding: 8px 10px;
   color: #243033;
   background: rgba(255, 253, 248, 0.94);
@@ -395,25 +379,11 @@ h1 {
   font-weight: 700;
 }
 
-.map-key span {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-}
-
 .key-dot {
   width: 8px;
   height: 8px;
   border: 1px solid #182225;
   border-radius: 100%;
-}
-
-.key-dot--explosion {
-  background: #087e8b;
-}
-
-.key-dot--damage {
-  background: #e8572a;
 }
 
 .event-popup .leaflet-popup-content-wrapper {
@@ -446,6 +416,11 @@ h1 {
 .popup-detail {
   color: #596668;
   font-size: 0.76rem;
+}
+
+.popup-description {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .event-popup a {
@@ -558,28 +533,5 @@ h1 {
   .point-total {
     margin-top: 15px;
     text-align: left;
-  }
-
-  .panel-metrics {
-    grid-template-columns: 1fr;
-  }
-
-  .panel-metrics div,
-  .panel-metrics div + div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 0;
-    border-right: 0;
-    border-bottom: 1px solid #d7d0c1;
-  }
-
-  .panel-metrics div:last-child {
-    border-bottom: 0;
-  }
-
-  .panel-metrics span {
-    min-height: auto;
   }
 }

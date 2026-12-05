@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import ComparisonMap from './ComparisonMap'
+import ComparisonMap, { EVENT_MARKER_COLOR } from './ComparisonMap'
 import { EOR_MAP_URL, fetchKyivEvents, summariseEvents } from './eor'
 import type { EorEvent, MapView, Period } from './types'
 
@@ -96,27 +96,17 @@ function ComparisonPanel({ panel, period, events, loading, view, onViewChange }:
         </div>
       </div>
 
-      <div className="panel-metrics">
-        <div>
-          <span>Eksplosjon</span>
-          <strong>{loading ? '...' : formatNumber(summary.explosions)}</strong>
-        </div>
-        <div>
-          <span>Sivil infrastruktur</span>
-          <strong>{loading ? '...' : formatNumber(summary.infrastructureDamage)}</strong>
-        </div>
-        <div>
-          <span>Per dag</span>
-          <strong>{loading ? '...' : formatRate(summary.perDay)}</strong>
-        </div>
+      <div className="panel-rate">
+        <span>Kartpunkter per dag</span>
+        <strong>{loading ? '...' : formatRate(summary.perDay)}</strong>
       </div>
 
       <div className="map-frame">
         <ComparisonMap panel={panel} events={events} view={view} onViewChange={onViewChange} />
         {loading && <div className="map-loading">Henter verifiserte kartpunkter ...</div>}
-        <div className="map-key" aria-label="Forklaring">
-          <span><i className="key-dot key-dot--explosion" /> Eksplosjon</span>
-          <span><i className="key-dot key-dot--damage" /> Infrastruktur</span>
+        <div className="map-key" role="group" aria-label="Kartforklaring">
+          <span className="key-dot" style={{ backgroundColor: EVENT_MARKER_COLOR }} aria-hidden="true" />
+          Hendelser
         </div>
       </div>
     </article>
@@ -234,7 +224,7 @@ export default function App() {
       <footer className="notes">
         <p>
           <strong>Les tallene riktig:</strong> Ett kartpunkt er en enkelt, verifisert datapost, ikke
-          nødvendigvis ett unikt angrep. Samme hendelse kan forekomme i flere kategorier.
+          nødvendigvis ett unikt angrep.
         </p>
         <p>
           Eyes on Russia publiserer et ikke-uttømmende utvalg av verifisert informasjon. Kartet kan

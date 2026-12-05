@@ -1,4 +1,4 @@
-import type { EorEvent, Period } from './types'
+import type { EorEvent, EventSummary, Period } from './types'
 
 export const EOR_LAYER_URL =
   'https://services-eu1.arcgis.com/06WOSMGHsCnaFyMp/arcgis/rest/services/EoR_completed_entries/FeatureServer/0'
@@ -99,21 +99,9 @@ export async function fetchKyivEvents(period: Period, signal?: AbortSignal): Pro
   }
 }
 
-function includesCategory(event: EorEvent, category: string) {
-  return event.category === category || event.secondaryCategory === category
-}
-
-export function summariseEvents(events: EorEvent[], days: number) {
-  const explosions = events.filter((event) => includesCategory(event, 'Bombing or Explosion')).length
-  const infrastructureDamage = events.filter((event) =>
-    includesCategory(event, 'Civilian Infrastructure Damage'),
-  ).length
-
+export function summariseEvents(events: EorEvent[], days: number): EventSummary {
   return {
     total: events.length,
-    explosions,
-    infrastructureDamage,
-    days,
     perDay: days === 0 ? 0 : events.length / days,
   }
 }

@@ -20,9 +20,6 @@ export type EorEvent = {
 
 export type EventSummary = {
   total: number
-  explosions: number
-  infrastructureDamage: number
-  days: number
   perDay: number
 }
 

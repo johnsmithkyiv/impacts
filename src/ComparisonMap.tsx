@@ -3,6 +3,7 @@ import { CircleMarker, MapContainer, Popup, TileLayer, ZoomControl, useMap, useM
 import type { EorEvent, MapView } from './types'
 
 const KYIV_CENTER: [number, number] = [50.4501, 30.5234]
+export const EVENT_MARKER_COLOR = '#c62828'
 
 type ComparisonMapProps = {
   panel: 'a' | 'b'
@@ -18,14 +19,6 @@ function formatDate(timestamp: number) {
     month: 'short',
     day: 'numeric',
   }).format(new Date(timestamp))
-}
-
-function categoryColor(event: EorEvent) {
-  if (event.category === 'Civilian Infrastructure Damage') {
-    return '#e8572a'
-  }
-
-  return '#087e8b'
 }
 
 function isViewDifferent(
@@ -79,14 +72,15 @@ export default function ComparisonMap({ panel, events, view, onViewChange }: Com
         <CircleMarker
           key={event.id}
           center={[event.latitude, event.longitude]}
-          pathOptions={{ color: '#161d20', fillColor: categoryColor(event), fillOpacity: 0.85, weight: 1 }}
+          pathOptions={{ color: '#161d20', fillColor: EVENT_MARKER_COLOR, fillOpacity: 0.85, weight: 1 }}
           radius={5}
         >
-          <Popup className="event-popup">
+          <Popup className="event-popup" maxHeight={220}>
             <p className="popup-date">{formatDate(event.timestamp)}</p>
             <p className="popup-category">{event.category ?? 'Ikke kategorisert'}</p>
             {event.secondaryCategory && <p className="popup-detail">Også: {event.secondaryCategory}</p>}
-            {event.sector && <p className="popup-detail">Sektor: {event.sector}</p>}
+            {event.sector && <p className="popup-detail">Berørt sektor: {event.sector}</p>}
+            {event.description?.trim() && <p className="popup-description">{event.description}</p>}
             {event.sourceUrl && (
               <a href={event.sourceUrl} target="_blank" rel="noreferrer">
                 Åpne opprinnelig kilde
