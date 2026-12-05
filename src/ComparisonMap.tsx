@@ -1,4 +1,5 @@
 import { divIcon } from 'leaflet'
+import type { LatLngBoundsExpression } from 'leaflet'
 import { memo, useEffect } from 'react'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import type { EventGroup, MapView } from './types'
@@ -13,11 +14,16 @@ const DATE_FORMAT = new Intl.DateTimeFormat('nb-NO', {
   day: 'numeric',
 })
 
-type ComparisonMapProps = {
+type SyncedViewProps = {
   panel: 'a' | 'b'
-  groups: EventGroup[]
   view: MapView
   onViewChange: (view: MapView) => void
+}
+
+type ComparisonMapProps = {
+  groups: EventGroup[]
+  bounds?: LatLngBoundsExpression
+  syncedView?: SyncedViewProps
 }
 
 function isViewDifferent(
@@ -31,7 +37,7 @@ function isViewDifferent(
   )
 }
 
-function SyncedView({ panel, view, onViewChange }: Omit<ComparisonMapProps, 'groups'>) {
+function SyncedView({ panel, view, onViewChange }: SyncedViewProps) {
   const map = useMap()
 
   useEffect(() => {
@@ -118,15 +124,23 @@ const EventMarker = memo(function EventMarker({ group }: { group: EventGroup }) 
   )
 })
 
-export default function ComparisonMap({ panel, groups, view, onViewChange }: ComparisonMapProps) {
+export default function ComparisonMap({ groups, bounds, syncedView }: ComparisonMapProps) {
   return (
-    <MapContainer center={KYIV_CENTER} zoom={10} zoomControl={false} className="map" preferCanvas>
+    <MapContainer
+      center={bounds ? undefined : KYIV_CENTER}
+      zoom={bounds ? undefined : 10}
+      bounds={bounds}
+      boundsOptions={{ padding: [16, 16] }}
+      zoomControl={false}
+      className="map"
+      preferCanvas
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <ZoomControl position="topright" />
-      <SyncedView panel={panel} view={view} onViewChange={onViewChange} />
+      {syncedView && <SyncedView {...syncedView} />}
       {groups.map((group) => (
         <EventMarker key={group.id} group={group} />
       ))}

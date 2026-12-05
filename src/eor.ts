@@ -7,6 +7,12 @@ export const EOR_MAP_URL = 'https://www.info-res.org/eyes-on-russia/maps/eyes-on
 
 const PAGE_SIZE = 1000
 
+export type CityQuery = {
+  name: string
+  aliases?: readonly string[]
+  province?: string
+}
+
 type ArcGisGeoJsonFeature = {
   type: 'Feature'
   geometry: { type: 'Point'; coordinates: [number, number] }
@@ -64,13 +70,22 @@ function toEvent(feature: ArcGisGeoJsonFeature): EorEvent {
   }
 }
 
-export async function fetchKyivEvents(period: Period, signal?: AbortSignal): Promise<EorEvent[]> {
+function sqlString(value: string) {
+  return `'${value.replaceAll("'", "''")}'`
+}
+
+export async function fetchCityEvents(city: CityQuery, period: Period, signal?: AbortSignal): Promise<EorEvent[]> {
   const events: EorEvent[] = []
   const time = toUtcRange(period)
-  const where = [
-    "Town_or_City = 'Kyiv'",
+  const cityNames = [city.name, ...(city.aliases ?? [])].map(sqlString)
+  const filters = [
+    `Town_or_City IN (${cityNames.join(', ')})`,
     "(Primary_category IN ('Bombing or Explosion', 'Civilian Infrastructure Damage') OR Secondary_category IN ('Bombing or Explosion', 'Civilian Infrastructure Damage'))",
-  ].join(' AND ')
+  ]
+  if (city.province) {
+    filters.push(`province = ${sqlString(city.province)}`)
+  }
+  const where = filters.join(' AND ')
 
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const params = new URLSearchParams({
@@ -102,4 +117,8 @@ export async function fetchKyivEvents(period: Period, signal?: AbortSignal): Pro
       return events
     }
   }
+}
+
+export function fetchKyivEvents(period: Period, signal?: AbortSignal) {
+  return fetchCityEvents({ name: 'Kyiv' }, period, signal)
 }

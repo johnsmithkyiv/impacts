@@ -1,5 +1,5 @@
 import { latLng } from 'leaflet'
-import type { EorEvent, EventGroup, EventSummary } from './types'
+import type { EorEvent, EventGroup, EventSummary, Period } from './types'
 
 export const EVENT_GROUP_DISTANCE_METERS = 200
 const MILLISECONDS_PER_DAY = 86_400_000
@@ -63,9 +63,13 @@ export function groupEvents(records: EorEvent[]): EventGroup[] {
   return groups
 }
 
-export function summariseEvents(groups: EventGroup[], days: number): EventSummary {
+export function summariseEvents(groups: EventGroup[], period: Period): EventSummary {
+  const start = Date.parse(`${period.start}T00:00:00.000Z`)
+  const end = Date.parse(`${period.end}T00:00:00.000Z`)
+  const days = Math.round((end - start) / MILLISECONDS_PER_DAY) + 1
+
   return {
     total: groups.length,
-    perDay: days === 0 ? 0 : groups.length / days,
+    perDay: days > 0 ? groups.length / days : 0,
   }
 }

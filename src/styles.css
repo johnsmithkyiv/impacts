@@ -19,7 +19,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -54,6 +55,12 @@ main {
 
 .masthead__topline p {
   margin: 0;
+}
+
+.masthead__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 
 .masthead__topline a {
@@ -118,11 +125,12 @@ h1 {
   border-top: 0;
 }
 
+.controls--cities {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(220px, 1.25fr) minmax(160px, 0.75fr);
+}
+
+.city-control,
 .period-control {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr;
-  gap: 12px;
-  align-items: center;
   min-width: 0;
   padding: 12px 14px;
   margin: 0;
@@ -130,11 +138,26 @@ h1 {
   border-left-width: 4px;
 }
 
-.period-control--a {
+.period-control {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.city-control {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+
+.period-control--a,
+.city-control--a {
   border-left-color: #087e8b;
 }
 
-.period-control--b {
+.period-control--b,
+.city-control--b {
   border-left-color: #e8572a;
 }
 
@@ -153,7 +176,8 @@ h1 {
   min-width: 0;
 }
 
-.period-control label span {
+.period-control label span,
+.city-control span {
   color: #657275;
   font-size: 0.7rem;
   font-weight: 700;
@@ -161,7 +185,8 @@ h1 {
   text-transform: uppercase;
 }
 
-.period-control input {
+.period-control input,
+.city-control select {
   width: 100%;
   min-width: 0;
   padding: 5px 0 4px;
@@ -173,7 +198,8 @@ h1 {
   font-size: 0.88rem;
 }
 
-.period-control input:focus-visible {
+.period-control input:focus-visible,
+.city-control select:focus-visible {
   outline: 2px solid #182225;
   outline-offset: 3px;
 }
@@ -351,7 +377,8 @@ h1 {
   border-radius: 0 !important;
 }
 
-.map-loading {
+.map-loading,
+.map-error {
   position: absolute;
   z-index: 600;
   top: 11px;
@@ -361,6 +388,12 @@ h1 {
   background: rgba(24, 34, 37, 0.9);
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+.map-error {
+  right: 11px;
+  color: #702211;
+  background: #fbe8dc;
 }
 
 .map-key {
@@ -494,6 +527,12 @@ h1 {
     align-items: center;
   }
 
+  .controls--cities .difference-card {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
   .difference-card strong {
     margin: 0;
   }
@@ -538,8 +577,10 @@ h1 {
     grid-column: 1 / -1;
   }
 
-  .difference-card {
+  .difference-card,
+  .controls--cities .difference-card {
     grid-template-columns: 1fr auto;
+    gap: 12px;
   }
 
   .difference-card small {

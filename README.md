@@ -11,7 +11,7 @@ npm run dev
 
 ## Datakilde
 
-Applikasjonen henter data direkte fra CIRs offentlige Eyes on Russia FeatureServer-lag og filtrerer på `Town_or_City = 'Kyiv'` samt kategoriene `Bombing or Explosion` og `Civilian Infrastructure Damage`.
+Begge sidene henter data direkte fra CIRs offentlige Eyes on Russia FeatureServer-lag og filtrerer på kategoriene `Bombing or Explosion` og `Civilian Infrastructure Damage`. Periodesammenligningen bruker `Kyiv` som byfelt. Bysammenligningen bruker byfeltet for de to valgte byene, med kjente stavemåter i kilden.
 
 Kilde: https://www.info-res.org/eyes-on-russia/maps/eyes-on-russia-map/
 
@@ -19,4 +19,7 @@ EoR-dataene er verifiserte, men ikke uttømmende. Ett kartpunkt er ikke nødvend
 
 ## GitHub Pages
 
-Prosjektet publiseres på `https://johnsmithkyiv.github.io/impacts/`. Ved push til `main` bygger `.github/workflows/deploy.yml` appen og publiserer `dist` gjennom GitHub Pages.
+- [Sammenlign to perioder i Kyiv](https://johnsmithkyiv.github.io/impacts/)
+- [Sammenlign to byer i samme periode](https://johnsmithkyiv.github.io/impacts/compare/)
+
+Ved push til `main` bygger `.github/workflows/deploy.yml` appen og publiserer begge sidene fra `dist` gjennom GitHub Pages.
