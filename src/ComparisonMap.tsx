@@ -1,24 +1,23 @@
-import { useEffect } from 'react'
-import { CircleMarker, MapContainer, Popup, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
-import type { EorEvent, MapView } from './types'
+import { divIcon } from 'leaflet'
+import { memo, useEffect } from 'react'
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
+import type { EventGroup, MapView } from './types'
 
 const KYIV_CENTER: [number, number] = [50.4501, 30.5234]
 export const EVENT_MARKER_COLOR = '#c62828'
+const EVENT_MARKER_STYLE = { color: '#161d20', fillColor: EVENT_MARKER_COLOR, fillOpacity: 0.85, weight: 1 }
+const DATE_FORMAT = new Intl.DateTimeFormat('nb-NO', {
+  timeZone: 'UTC',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+})
 
 type ComparisonMapProps = {
   panel: 'a' | 'b'
-  events: EorEvent[]
+  groups: EventGroup[]
   view: MapView
   onViewChange: (view: MapView) => void
-}
-
-function formatDate(timestamp: number) {
-  return new Intl.DateTimeFormat('nb-NO', {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(timestamp))
 }
 
 function isViewDifferent(
@@ -32,7 +31,7 @@ function isViewDifferent(
   )
 }
 
-function SyncedView({ panel, view, onViewChange }: Omit<ComparisonMapProps, 'events'>) {
+function SyncedView({ panel, view, onViewChange }: Omit<ComparisonMapProps, 'groups'>) {
   const map = useMap()
 
   useEffect(() => {
@@ -59,7 +58,67 @@ function SyncedView({ panel, view, onViewChange }: Omit<ComparisonMapProps, 'eve
   return null
 }
 
-export default function ComparisonMap({ panel, events, view, onViewChange }: ComparisonMapProps) {
+const EventMarker = memo(function EventMarker({ group }: { group: EventGroup }) {
+  const count = group.records.length
+  const center: [number, number] = [group.latitude, group.longitude]
+  const date = group.timestamp === null ? 'Dato ukjent' : DATE_FORMAT.format(group.timestamp)
+  const registrationCount = `${count} ${count === 1 ? 'registrering' : 'registreringer'}`
+
+  const popup = (
+    <Popup className="event-popup" maxHeight={220}>
+      <p className="popup-date">{date}</p>
+      <p className="popup-count">{registrationCount}</p>
+      <ol className="popup-records">
+        {group.records.map((record) => (
+          <li key={record.id}>
+            <p className="popup-category">{record.category ?? 'Ikke kategorisert'}</p>
+            {record.secondaryCategory && <p className="popup-detail">Også: {record.secondaryCategory}</p>}
+            {record.sector && <p className="popup-detail">Berørt sektor: {record.sector}</p>}
+            {record.description?.trim() && <p className="popup-description">{record.description}</p>}
+            {(record.sourceUrl || record.geolocationUrl) && (
+              <div className="popup-links">
+                {record.sourceUrl && (
+                  <a href={record.sourceUrl} target="_blank" rel="noreferrer">
+                    Åpne opprinnelig kilde
+                  </a>
+                )}
+                {record.geolocationUrl && (
+                  <a href={record.geolocationUrl} target="_blank" rel="noreferrer">
+                    Geolokalisering
+                  </a>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </Popup>
+  )
+
+  if (count === 1) {
+    return (
+      <CircleMarker center={center} pathOptions={EVENT_MARKER_STYLE} radius={5}>
+        {popup}
+      </CircleMarker>
+    )
+  }
+
+  const diameter = Math.max(18, String(count).length * 6 + 8)
+  const icon = divIcon({
+    className: 'event-count',
+    html: `<span style="background-color: ${EVENT_MARKER_COLOR}">${count}</span>`,
+    iconSize: [diameter, diameter],
+    popupAnchor: [0, -diameter / 2],
+  })
+
+  return (
+    <Marker position={center} icon={icon} title={`${date}, ${registrationCount}`}>
+      {popup}
+    </Marker>
+  )
+})
+
+export default function ComparisonMap({ panel, groups, view, onViewChange }: ComparisonMapProps) {
   return (
     <MapContainer center={KYIV_CENTER} zoom={10} zoomControl={false} className="map" preferCanvas>
       <TileLayer
@@ -68,26 +127,8 @@ export default function ComparisonMap({ panel, events, view, onViewChange }: Com
       />
       <ZoomControl position="topright" />
       <SyncedView panel={panel} view={view} onViewChange={onViewChange} />
-      {events.map((event) => (
-        <CircleMarker
-          key={event.id}
-          center={[event.latitude, event.longitude]}
-          pathOptions={{ color: '#161d20', fillColor: EVENT_MARKER_COLOR, fillOpacity: 0.85, weight: 1 }}
-          radius={5}
-        >
-          <Popup className="event-popup" maxHeight={220}>
-            <p className="popup-date">{formatDate(event.timestamp)}</p>
-            <p className="popup-category">{event.category ?? 'Ikke kategorisert'}</p>
-            {event.secondaryCategory && <p className="popup-detail">Også: {event.secondaryCategory}</p>}
-            {event.sector && <p className="popup-detail">Berørt sektor: {event.sector}</p>}
-            {event.description?.trim() && <p className="popup-description">{event.description}</p>}
-            {event.sourceUrl && (
-              <a href={event.sourceUrl} target="_blank" rel="noreferrer">
-                Åpne opprinnelig kilde
-              </a>
-            )}
-          </Popup>
-        </CircleMarker>
+      {groups.map((group) => (
+        <EventMarker key={group.id} group={group} />
       ))}
     </MapContainer>
   )

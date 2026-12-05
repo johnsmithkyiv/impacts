@@ -6,7 +6,7 @@ export type Period = {
 
 export type EorEvent = {
   id: string
-  timestamp: number
+  timestamp: number | null
   category: string | null
   secondaryCategory: string | null
   sector: string | null
@@ -16,6 +16,14 @@ export type EorEvent = {
   geolocationUrl: string | null
   latitude: number
   longitude: number
+}
+
+export type EventGroup = {
+  id: string
+  timestamp: number | null
+  latitude: number
+  longitude: number
+  records: EorEvent[]
 }
 
 export type EventSummary = {

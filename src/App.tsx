@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import ComparisonMap, { EVENT_MARKER_COLOR } from './ComparisonMap'
-import { EOR_MAP_URL, fetchKyivEvents, summariseEvents } from './eor'
-import type { EorEvent, MapView, Period } from './types'
+import { EOR_MAP_URL, fetchKyivEvents } from './eor'
+import { EVENT_GROUP_DISTANCE_METERS, groupEvents, summariseEvents } from './events'
+import type { EventGroup, EventSummary, MapView, Period } from './types'
 
 const INITIAL_PERIOD_A: Period = {
   label: 'Periode A',
@@ -71,16 +72,14 @@ function dayCount(period: Period) {
 type ComparisonPanelProps = {
   panel: 'a' | 'b'
   period: Period
-  events: EorEvent[]
+  groups: EventGroup[]
+  summary: EventSummary
   loading: boolean
   view: MapView
   onViewChange: (view: MapView) => void
 }
 
-function ComparisonPanel({ panel, period, events, loading, view, onViewChange }: ComparisonPanelProps) {
-  const selectedDays = dayCount(period)
-  const summary = summariseEvents(events, selectedDays)
-
+function ComparisonPanel({ panel, period, groups, summary, loading, view, onViewChange }: ComparisonPanelProps) {
   return (
     <article className={`comparison-panel comparison-panel--${panel}`}>
       <div className="panel-heading">
@@ -90,19 +89,19 @@ function ComparisonPanel({ panel, period, events, loading, view, onViewChange }:
             {period.start} <span>til</span> {period.end}
           </h2>
         </div>
-        <div className="point-total" aria-label={`${summary.total} verifiserte kartpunkter`}>
+        <div className="event-total">
           <strong>{loading ? '...' : formatNumber(summary.total)}</strong>
-          <span>kartpunkter</span>
+          <span>hendelser</span>
         </div>
       </div>
 
       <div className="panel-rate">
-        <span>Kartpunkter per dag</span>
+        <span>Hendelser per dag</span>
         <strong>{loading ? '...' : formatRate(summary.perDay)}</strong>
       </div>
 
       <div className="map-frame">
-        <ComparisonMap panel={panel} events={events} view={view} onViewChange={onViewChange} />
+        <ComparisonMap panel={panel} groups={groups} view={view} onViewChange={onViewChange} />
         {loading && <div className="map-loading">Henter verifiserte kartpunkter ...</div>}
         <div className="map-key" role="group" aria-label="Kartforklaring">
           <span className="key-dot" style={{ backgroundColor: EVENT_MARKER_COLOR }} aria-hidden="true" />
@@ -116,8 +115,7 @@ function ComparisonPanel({ panel, period, events, loading, view, onViewChange }:
 export default function App() {
   const [periodA, setPeriodA] = useState(INITIAL_PERIOD_A)
   const [periodB, setPeriodB] = useState(INITIAL_PERIOD_B)
-  const [eventsA, setEventsA] = useState<EorEvent[]>([])
-  const [eventsB, setEventsB] = useState<EorEvent[]>([])
+  const [groups, setGroups] = useState<{ a: EventGroup[]; b: EventGroup[] }>({ a: [], b: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [view, setView] = useState(INITIAL_VIEW)
@@ -129,10 +127,9 @@ export default function App() {
     setError(null)
 
     Promise.all([fetchKyivEvents(periodA, controller.signal), fetchKyivEvents(periodB, controller.signal)])
-      .then(([nextEventsA, nextEventsB]) => {
+      .then(([recordsA, recordsB]) => {
         if (active) {
-          setEventsA(nextEventsA)
-          setEventsB(nextEventsB)
+          setGroups({ a: groupEvents(recordsA), b: groupEvents(recordsB) })
         }
       })
       .catch((reason: unknown) => {
@@ -155,8 +152,8 @@ export default function App() {
     }
   }, [periodA, periodB])
 
-  const summaryA = summariseEvents(eventsA, dayCount(periodA))
-  const summaryB = summariseEvents(eventsB, dayCount(periodB))
+  const summaryA = summariseEvents(groups.a, dayCount(periodA))
+  const summaryB = summariseEvents(groups.b, dayCount(periodB))
   const countDifference = summaryB.total - summaryA.total
   const rateDifference = summaryB.perDay - summaryA.perDay
 
@@ -191,7 +188,7 @@ export default function App() {
             {loading ? '...' : <>{countDifference > 0 ? '+' : ''}{formatNumber(countDifference)}</>}
           </strong>
           <small>
-            {loading ? 'Beregner forskjell' : <>{rateDifference > 0 ? '+' : ''}{formatRate(rateDifference)} kartpunkter/dag</>}
+            {loading ? 'Beregner forskjell' : <>{rateDifference > 0 ? '+' : ''}{formatRate(rateDifference)} hendelser/dag</>}
           </small>
         </div>
       </section>
@@ -206,7 +203,8 @@ export default function App() {
         <ComparisonPanel
           panel="a"
           period={periodA}
-          events={eventsA}
+          groups={groups.a}
+          summary={summaryA}
           loading={loading}
           view={view}
           onViewChange={setView}
@@ -214,7 +212,8 @@ export default function App() {
         <ComparisonPanel
           panel="b"
           period={periodB}
-          events={eventsB}
+          groups={groups.b}
+          summary={summaryB}
           loading={loading}
           view={view}
           onViewChange={setView}
@@ -223,8 +222,10 @@ export default function App() {
 
       <footer className="notes">
         <p>
-          <strong>Les tallene riktig:</strong> Ett kartpunkt er en enkelt, verifisert datapost, ikke
-          nødvendigvis ett unikt angrep.
+          <strong>Slik telles hendelser:</strong> Kartpunkter på samme dato (UTC) som kan kobles
+          sammen i steg på inntil {EVENT_GROUP_DISTANCE_METERS} meter, teller som én hendelse.
+          Tallet i prikken viser antall registreringer. En gruppe kan inneholde registreringer fra
+          flere angrep.
         </p>
         <p>
           Eyes on Russia publiserer et ikke-uttømmende utvalg av verifisert informasjon. Kartet kan

@@ -1,4 +1,4 @@
-import type { EorEvent, EventSummary, Period } from './types'
+import type { EorEvent, Period } from './types'
 
 export const EOR_LAYER_URL =
   'https://services-eu1.arcgis.com/06WOSMGHsCnaFyMp/arcgis/rest/services/EoR_completed_entries/FeatureServer/0'
@@ -11,8 +11,9 @@ type ArcGisGeoJsonFeature = {
   type: 'Feature'
   geometry: { type: 'Point'; coordinates: [number, number] }
   properties: {
+    OBJECTID?: number
     Entry_Number?: string
-    TIMESTAMP?: number
+    TIMESTAMP?: number | null
     Primary_category?: string
     Secondary_category?: string
     Sector_affected?: string
@@ -43,10 +44,14 @@ function toUtcRange(period: Period) {
 function toEvent(feature: ArcGisGeoJsonFeature): EorEvent {
   const [longitude, latitude] = feature.geometry.coordinates
   const { properties } = feature
+  const id =
+    properties.OBJECTID?.toString() ??
+    properties.Entry_Number ??
+    `${longitude}-${latitude}-${properties.TIMESTAMP ?? 'unknown'}`
 
   return {
-    id: properties.Entry_Number ?? `${longitude}-${latitude}-${properties.TIMESTAMP ?? 'unknown'}`,
-    timestamp: properties.TIMESTAMP ?? 0,
+    id,
+    timestamp: properties.TIMESTAMP ?? null,
     category: properties.Primary_category ?? null,
     secondaryCategory: properties.Secondary_category ?? null,
     sector: properties.Sector_affected ?? null,
@@ -73,12 +78,12 @@ export async function fetchKyivEvents(period: Period, signal?: AbortSignal): Pro
       where,
       time,
       outFields:
-        'Entry_Number,TIMESTAMP,Primary_category,Secondary_category,Sector_affected,Town_or_City,Description,Link,Link_geolocation',
+        'OBJECTID,Entry_Number,TIMESTAMP,Primary_category,Secondary_category,Sector_affected,Town_or_City,Description,Link,Link_geolocation',
       returnGeometry: 'true',
       outSR: '4326',
       resultOffset: String(offset),
       resultRecordCount: String(PAGE_SIZE),
-      orderByFields: 'TIMESTAMP DESC',
+      orderByFields: 'TIMESTAMP DESC, OBJECTID DESC',
     })
     const response = await fetch(`${EOR_LAYER_URL}/query?${params.toString()}`, { signal })
 
@@ -96,12 +101,5 @@ export async function fetchKyivEvents(period: Period, signal?: AbortSignal): Pro
     if (!page.exceededTransferLimit && page.features.length < PAGE_SIZE) {
       return events
     }
-  }
-}
-
-export function summariseEvents(events: EorEvent[], days: number): EventSummary {
-  return {
-    total: events.length,
-    perDay: days === 0 ? 0 : events.length / days,
   }
 }
