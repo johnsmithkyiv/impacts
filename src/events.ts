@@ -1,7 +1,7 @@
 import { latLng } from 'leaflet'
 import type { EorEvent, EventGroup, EventSummary } from './types'
 
-export const EVENT_GROUP_DISTANCE_METERS = 50
+export const EVENT_GROUP_DISTANCE_METERS = 200
 const MILLISECONDS_PER_DAY = 86_400_000
 
 function createGroup(records: EorEvent[]): EventGroup {
@@ -21,7 +21,7 @@ function groupSameDay(records: EorEvent[]): EventGroup[] {
     remaining.delete(first)
     const connected = [first]
 
-    // Visit newly added neighbors too, so links within 50 m can form a chain.
+    // Visit newly added neighbors too, so nearby points can form a chain.
     for (const index of connected) {
       for (const candidate of remaining) {
         if (positions[index].distanceTo(positions[candidate]) <= EVENT_GROUP_DISTANCE_METERS) {
