@@ -74,13 +74,14 @@ export default function App() {
           <p>Dokumenterte konsekvenser i Kyiv</p>
           <nav className="masthead__links" aria-label="Sammenligning og kilde">
             <a href="compare/">Sammenlign byer</a>
+            <a href="weekly/">Ukeoversikt</a>
             <a href={EOR_MAP_URL} target="_blank" rel="noreferrer">Kilde: Eyes on Russia ↗</a>
           </nav>
         </div>
         <div className="masthead__title">
           <div>
             <p className="eyebrow">Sammenlign to perioder</p>
-            <h1>Kyiv under angrep</h1>
+            <h1>Kyiv</h1>
           </div>
           <p className="masthead__intro">
             Verifiserte kartpunkter om eksplosjoner og skade på sivil infrastruktur, filtrert til

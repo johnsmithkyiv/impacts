@@ -2,17 +2,12 @@ import { divIcon } from 'leaflet'
 import type { LatLngBoundsExpression } from 'leaflet'
 import { memo, useEffect } from 'react'
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
+import { EventRecords, formatEventDate } from './EventDetails'
 import type { EventGroup, MapView } from './types'
 
 const KYIV_CENTER: [number, number] = [50.4501, 30.5234]
 export const EVENT_MARKER_COLOR = '#c62828'
 const EVENT_MARKER_STYLE = { color: '#161d20', fillColor: EVENT_MARKER_COLOR, fillOpacity: 0.85, weight: 1 }
-const DATE_FORMAT = new Intl.DateTimeFormat('nb-NO', {
-  timeZone: 'UTC',
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-})
 
 type SyncedViewProps = {
   panel: 'a' | 'b'
@@ -67,37 +62,14 @@ function SyncedView({ panel, view, onViewChange }: SyncedViewProps) {
 const EventMarker = memo(function EventMarker({ group }: { group: EventGroup }) {
   const count = group.records.length
   const center: [number, number] = [group.latitude, group.longitude]
-  const date = group.timestamp === null ? 'Dato ukjent' : DATE_FORMAT.format(group.timestamp)
+  const date = formatEventDate(group.timestamp)
   const registrationCount = `${count} ${count === 1 ? 'registrering' : 'registreringer'}`
 
   const popup = (
     <Popup className="event-popup" maxHeight={220}>
       <p className="popup-date">{date}</p>
       <p className="popup-count">{registrationCount}</p>
-      <ol className="popup-records">
-        {group.records.map((record) => (
-          <li key={record.id}>
-            <p className="popup-category">{record.category ?? 'Ikke kategorisert'}</p>
-            {record.secondaryCategory && <p className="popup-detail">Også: {record.secondaryCategory}</p>}
-            {record.sector && <p className="popup-detail">Berørt sektor: {record.sector}</p>}
-            {record.description?.trim() && <p className="popup-description">{record.description}</p>}
-            {(record.sourceUrl || record.geolocationUrl) && (
-              <div className="popup-links">
-                {record.sourceUrl && (
-                  <a href={record.sourceUrl} target="_blank" rel="noreferrer">
-                    Åpne opprinnelig kilde
-                  </a>
-                )}
-                {record.geolocationUrl && (
-                  <a href={record.geolocationUrl} target="_blank" rel="noreferrer">
-                    Geolokalisering
-                  </a>
-                )}
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
+      <EventRecords records={group.records} />
     </Popup>
   )
 

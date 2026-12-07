@@ -6,8 +6,10 @@ export type City = CityQuery & {
 }
 
 // Startutsnitt fra OpenStreetMaps bygrenser, avrundet utover.
+export const KYIV: City = { name: 'Kyiv', bounds: [[50.213, 30.236], [50.591, 30.827]] }
+
 export const CITIES: readonly City[] = [
-  { name: 'Kyiv', bounds: [[50.213, 30.236], [50.591, 30.827]] },
+  KYIV,
   { name: 'Kharkiv', bounds: [[49.878, 36.105], [50.105, 36.456]] },
   {
     name: 'Odesa',

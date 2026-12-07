@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         periods: 'index.html',
         compare: 'compare/index.html',
+        weekly: 'weekly/index.html',
       },
     },
   },

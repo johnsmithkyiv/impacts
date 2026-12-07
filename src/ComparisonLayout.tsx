@@ -38,14 +38,31 @@ export function PeriodControl({ period, panel, onChange }: PeriodControlProps) {
   )
 }
 
-type ComparisonPanelProps = {
+type MapFrameProps = {
+  loading: boolean
+  error?: string | null
+  children: ReactNode
+}
+
+export function MapFrame({ loading, error, children }: MapFrameProps) {
+  return (
+    <div className="map-frame">
+      {children}
+      {loading && <div className="map-loading">Henter verifiserte kartpunkter ...</div>}
+      {error && <div className="map-error" role="alert">{error}</div>}
+      <div className="map-key" role="group" aria-label="Kartforklaring">
+        <span className="key-dot" style={{ backgroundColor: EVENT_MARKER_COLOR }} aria-hidden="true" />
+        Hendelser
+      </div>
+    </div>
+  )
+}
+
+type ComparisonPanelProps = MapFrameProps & {
   panel: 'a' | 'b'
   label: string
   heading: ReactNode
   summary: EventSummary | null
-  loading: boolean
-  error?: string | null
-  children: ReactNode
 }
 
 export function ComparisonPanel({ panel, label, heading, summary, loading, error, children }: ComparisonPanelProps) {
@@ -69,15 +86,7 @@ export function ComparisonPanel({ panel, label, heading, summary, loading, error
         <strong>{summary && !loading ? RATE_FORMAT.format(summary.perDay) : placeholder}</strong>
       </div>
 
-      <div className="map-frame">
-        {children}
-        {loading && <div className="map-loading">Henter verifiserte kartpunkter ...</div>}
-        {error && <div className="map-error" role="alert">{error}</div>}
-        <div className="map-key" role="group" aria-label="Kartforklaring">
-          <span className="key-dot" style={{ backgroundColor: EVENT_MARKER_COLOR }} aria-hidden="true" />
-          Hendelser
-        </div>
-      </div>
+      <MapFrame loading={loading} error={error}>{children}</MapFrame>
     </article>
   )
 }
