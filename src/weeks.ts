@@ -1,4 +1,4 @@
-import type { Period } from './types'
+import type { EventGroup, Period } from './types'
 
 const MILLISECONDS_PER_DAY = 86_400_000
 const MILLISECONDS_PER_WEEK = 7 * MILLISECONDS_PER_DAY
@@ -7,6 +7,8 @@ export type IsoWeek = {
   year: number
   number: number
 }
+
+export type WeekTotal = IsoWeek & { total: number }
 
 function mondayOfWeek(date: Date) {
   const monday = new Date(date)
@@ -20,6 +22,10 @@ function startOfIsoYear(year: number) {
   const january4 = new Date(0)
   january4.setUTCFullYear(year, 0, 4)
   return mondayOfWeek(january4)
+}
+
+function startOfWeek({ year, number }: IsoWeek) {
+  return startOfIsoYear(year) + (number - 1) * MILLISECONDS_PER_WEEK
 }
 
 export function weeksInYear(year: number) {
@@ -47,11 +53,33 @@ export function previousFullWeek(today = new Date()): IsoWeek {
 }
 
 export function periodForWeek({ year, number }: IsoWeek): Period {
-  const monday = startOfIsoYear(year) + (number - 1) * MILLISECONDS_PER_WEEK
+  const monday = startOfWeek({ year, number })
   const sunday = monday + 6 * MILLISECONDS_PER_DAY
   return {
     label: `Uke ${number}, ${year}`,
     start: new Date(monday).toISOString().split('T')[0],
     end: new Date(sunday).toISOString().split('T')[0],
   }
+}
+
+export function countEventsByWeek(groups: readonly EventGroup[], firstWeek: IsoWeek, lastWeek: IsoWeek): WeekTotal[] {
+  const firstMonday = startOfWeek(firstWeek)
+  const weekCount = (startOfWeek(lastWeek) - firstMonday) / MILLISECONDS_PER_WEEK + 1
+  const counts = Array<number>(Math.max(0, weekCount)).fill(0)
+
+  for (const { timestamp } of groups) {
+    if (timestamp === null) continue
+
+    const index = Math.floor((timestamp - firstMonday) / MILLISECONDS_PER_WEEK)
+    if (index >= 0 && index < counts.length) {
+      counts[index] += 1
+    }
+  }
+
+  let week = firstWeek
+  return counts.map((total) => {
+    const entry = { ...week, total }
+    week = adjacentWeek(week, 1)
+    return entry
+  })
 }

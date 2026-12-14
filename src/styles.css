@@ -523,6 +523,7 @@ h1 {
 }
 
 .weekly-map,
+.weekly-history,
 .weekly-events {
   margin-top: 20px;
 }
@@ -556,8 +557,77 @@ h1 {
   cursor: default;
 }
 
+.weekly-history,
 .weekly-events {
   padding: 20px;
+}
+
+.weekly-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 14px;
+  margin-top: 24px;
+  color: #586567;
+  font-size: 0.78rem;
+}
+
+.weekly-chart__scale,
+.weekly-chart__years {
+  position: relative;
+}
+
+.weekly-chart__scale {
+  min-width: 3ch;
+  text-align: right;
+}
+
+.weekly-chart__scale span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.weekly-chart__plot {
+  width: 100%;
+  height: clamp(150px, 27vw, 240px);
+}
+
+.weekly-chart__gridline {
+  stroke: #d7d0c1;
+}
+
+.weekly-chart__week {
+  fill: transparent;
+}
+
+.weekly-chart__bar {
+  fill: #087e8b;
+}
+
+.weekly-chart__selected .weekly-chart__week,
+.weekly-chart__plot g:hover .weekly-chart__week {
+  fill: #e6ece8;
+}
+
+.weekly-chart__selected .weekly-chart__bar,
+.weekly-chart__plot g:hover .weekly-chart__bar {
+  fill: #182225;
+}
+
+.weekly-chart__years {
+  grid-column: 2;
+  min-height: 1.2em;
+}
+
+.weekly-chart__years span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.weekly-chart__selection {
+  margin: 12px 0 0;
+  color: #506063;
+  font-size: 0.88rem;
 }
 
 .weekly-events > p {

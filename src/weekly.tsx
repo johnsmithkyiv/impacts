@@ -6,6 +6,7 @@ import './styles.css'
 import { ComparisonNotes, MapFrame } from './ComparisonLayout'
 import ComparisonMap from './ComparisonMap'
 import { EventRecords, formatEventDate } from './EventDetails'
+import WeeklyHistory from './WeeklyHistory'
 import { KYIV } from './cities'
 import { EOR_MAP_URL, fetchKyivEvents } from './eor'
 import { groupEvents } from './events'
@@ -144,10 +145,10 @@ function Weekly() {
           </div>
           <div className="week-navigation" role="group" aria-label="Bla mellom uker">
             <button type="button" disabled={previous.year < MIN_YEAR} onClick={() => selectWeek(previous)}>
-              <span aria-hidden="true">↓</span> Forrige uke
+              <span aria-hidden="true">↑</span> Forrige uke
             </button>
             <button type="button" disabled={next.year > MAX_YEAR} onClick={() => selectWeek(next)}>
-              <span aria-hidden="true">↑</span> Neste uke
+              <span aria-hidden="true">↓</span> Neste uke
             </button>
           </div>
         </div>
@@ -155,6 +156,8 @@ function Weekly() {
           <ComparisonMap groups={groups} bounds={KYIV.bounds} />
         </MapFrame>
       </section>
+
+      <WeeklyHistory selectedWeek={week} />
 
       <section className="comparison-panel weekly-events" aria-labelledby="weekly-events-heading">
         <h2 id="weekly-events-heading">Hendelser denne uken</h2>
