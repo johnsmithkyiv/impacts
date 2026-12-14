@@ -527,6 +527,35 @@ h1 {
   margin-top: 20px;
 }
 
+.weekly-map .panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.week-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.week-navigation button {
+  min-height: 40px;
+  padding: 8px 12px;
+  color: #182225;
+  background: #fffdf8;
+  border: 1px solid #a6b0ae;
+  cursor: pointer;
+}
+
+.week-navigation button:hover:not(:disabled) {
+  background: #e6ece8;
+}
+
+.week-navigation button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .weekly-events {
   padding: 20px;
 }

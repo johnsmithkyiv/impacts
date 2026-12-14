@@ -26,6 +26,19 @@ export function weeksInYear(year: number) {
   return (startOfIsoYear(year + 1) - startOfIsoYear(year)) / MILLISECONDS_PER_WEEK
 }
 
+export function adjacentWeek({ year, number }: IsoWeek, step: -1 | 1): IsoWeek {
+  const nextNumber = number + step
+
+  if (nextNumber < 1) {
+    const previousYear = year - 1
+    return { year: previousYear, number: weeksInYear(previousYear) }
+  }
+  if (nextNumber > weeksInYear(year)) {
+    return { year: year + 1, number: 1 }
+  }
+  return { year, number: nextNumber }
+}
+
 export function previousFullWeek(today = new Date()): IsoWeek {
   const monday = mondayOfWeek(today) - MILLISECONDS_PER_WEEK
   const year = new Date(monday + 3 * MILLISECONDS_PER_DAY).getUTCFullYear()

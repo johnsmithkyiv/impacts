@@ -10,8 +10,11 @@ import { KYIV } from './cities'
 import { EOR_MAP_URL, fetchKyivEvents } from './eor'
 import { groupEvents } from './events'
 import type { EventGroup } from './types'
-import { periodForWeek, previousFullWeek, weeksInYear } from './weeks'
+import { adjacentWeek, periodForWeek, previousFullWeek, weeksInYear } from './weeks'
 import type { IsoWeek } from './weeks'
+
+const MIN_YEAR = 1
+const MAX_YEAR = 9999
 
 type WeekEvents = {
   week: IsoWeek
@@ -21,6 +24,8 @@ type WeekEvents = {
 
 function Weekly() {
   const [week, setWeek] = useState(previousFullWeek)
+  const [yearInput, setYearInput] = useState(String(week.year))
+  const [weekInput, setWeekInput] = useState(String(week.number))
   const [weekError, setWeekError] = useState<string | null>(null)
   const [result, setResult] = useState<WeekEvents | null>(null)
 
@@ -43,11 +48,17 @@ function Weekly() {
     return () => controller.abort()
   }, [week])
 
+  function selectWeek(selected: IsoWeek) {
+    setWeekError(null)
+    setYearInput(String(selected.year))
+    setWeekInput(String(selected.number))
+    setWeek(selected)
+  }
+
   function showWeek(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const year = Number(form.get('year'))
-    const number = Number(form.get('week'))
+    const year = Number(yearInput)
+    const number = Number(weekInput)
     const maxWeek = weeksInYear(year)
 
     if (number > maxWeek) {
@@ -55,11 +66,12 @@ function Weekly() {
       return
     }
 
-    setWeekError(null)
-    setWeek({ year, number })
+    selectWeek({ year, number })
   }
 
   const period = periodForWeek(week)
+  const previous = adjacentWeek(week, -1)
+  const next = adjacentWeek(week, 1)
   const currentResult = result?.week === week ? result : null
   const groups = currentResult?.groups ?? []
   const error = currentResult?.error
@@ -93,7 +105,15 @@ function Weekly() {
           <legend>Velg uke</legend>
           <label>
             <span>År</span>
-            <input name="year" type="number" min="1" max="9999" defaultValue={week.year} required />
+            <input
+              name="year"
+              type="number"
+              min={MIN_YEAR}
+              max={MAX_YEAR}
+              value={yearInput}
+              onChange={(event) => setYearInput(event.target.value)}
+              required
+            />
           </label>
           <label>
             <span>Ukenummer</span>
@@ -102,7 +122,8 @@ function Weekly() {
               type="number"
               min="1"
               max="53"
-              defaultValue={week.number}
+              value={weekInput}
+              onChange={(event) => setWeekInput(event.target.value)}
               aria-invalid={Boolean(weekError)}
               aria-describedby={weekError ? 'week-error' : undefined}
               required
@@ -115,11 +136,19 @@ function Weekly() {
 
       <section className="comparison-panel weekly-map" aria-label={`Kart for ${period.label}`}>
         <div className="panel-heading">
-          <div>
+          <div aria-live="polite" aria-atomic="true">
             <p className="eyebrow">{period.label}</p>
             <h2>
               {formatEventDate(Date.parse(period.start))} <span>til</span> {formatEventDate(Date.parse(period.end))}
             </h2>
+          </div>
+          <div className="week-navigation" role="group" aria-label="Bla mellom uker">
+            <button type="button" disabled={previous.year < MIN_YEAR} onClick={() => selectWeek(previous)}>
+              <span aria-hidden="true">↓</span> Forrige uke
+            </button>
+            <button type="button" disabled={next.year > MAX_YEAR} onClick={() => selectWeek(next)}>
+              <span aria-hidden="true">↑</span> Neste uke
+            </button>
           </div>
         </div>
         <MapFrame loading={loading} error={error}>
